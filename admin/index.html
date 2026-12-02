@@ -432,8 +432,8 @@ function tsRender(ts){
   ts = ts || {};
   $('ts-state').textContent = ts.on
     ? 'actif : avant de signer, les visiteurs passent la vérification de Cloudflare (le plus souvent une case qui se coche toute seule).'
-    : 'inactif. Sur dash.cloudflare.com → Turnstile → « Add widget » : nom au choix, domaines torpille7.github.io et play.maximeurban.fr, mode « Managed ». Puis coller ici les deux clés.';
-  if(ts.on && !$('ts-site').value) $('ts-site').value = ts.sitekey || '';
+    : 'inactif : coller la clé secrète du widget (dash.cloudflare.com → Turnstile → le widget → Settings), puis enregistrer.';
+  if(!$('ts-site').value) $('ts-site').value = ts.sitekey || '';
   $('ts-secret').placeholder = ts.on ? 'enregistrée : laisser vide pour la garder' : '0x4AAAA…';
   $('ts-rm').classList.toggle('hide', !ts.on);
 }
@@ -441,7 +441,7 @@ async function tsSend(body){
   $('ts-msg').textContent = '…';
   var j = await api('/api/guestbook', 'PUT', { turnstile: body });
   if(!j._ok){ $('ts-msg').textContent = j.error || 'erreur'; return; }
-  $('ts-secret').value = ''; if(body.remove) $('ts-site').value = '';
+  $('ts-secret').value = '';
   $('ts-msg').textContent = body.remove ? 'retiré.' : 'enregistré : le captcha est en place.';
   gbRender(j);
 }
