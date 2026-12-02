@@ -56,6 +56,15 @@ pre.log{font:inherit;color:#8c8c8c;white-space:pre-wrap;margin-top:6px}
 .tr-ed button.on{color:#000}
 .tr-ed .t.hid .nm{color:#c4c4c4;text-decoration:line-through}
 .tr-ed .disc{color:#c4c4c4;margin:10px 0 4px 31px}
+.chk{display:flex;gap:9px;align-items:baseline;cursor:pointer;margin-bottom:12px}
+.g{margin-bottom:24px}
+.g .row{gap:9px}
+.g .d{color:#c4c4c4;font-variant-numeric:tabular-nums;width:110px;flex:none}
+.g .act{margin-left:auto;display:flex;gap:14px}
+.g .act button{color:#c4c4c4}.g .act button:hover{color:#000}
+.g .x{white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 0 119px}
+.g .why{color:#c4c4c4;margin:3px 0 0 119px;font-style:italic}
+@media(max-width:680px){.g .x,.g .why{margin-left:0}}
 @media(max-width:680px){main{margin-left:0}}
 </style></head><body>
 <main id="login" class="hide">
@@ -73,6 +82,7 @@ pre.log{font:inherit;color:#8c8c8c;white-space:pre-wrap;margin-top:6px}
   <button data-pane="posts" aria-current="true">publications</button>
   <button data-pane="profil">profil</button>
   <button data-pane="data">films &amp; livres</button>
+  <button data-pane="gb">livre d'or<span id="gb-cnt"></span></button>
 </nav>
 
 <!-- ================================================== publications -->
@@ -140,6 +150,15 @@ pre.log{font:inherit;color:#8c8c8c;white-space:pre-wrap;margin-top:6px}
   <p class="msg" id="s-state" style="margin-top:12px"></p>
   <pre class="log" id="s-log"></pre>
 </div>
+</section>
+
+<!-- ================================================== livre d'or -->
+<section class="pane" id="pane-gb">
+<label class="chk"><input type="checkbox" id="gb-review"><span>tout relire avant publication</span></label>
+<p class="msg">les règles et la liste de mots filtrent ce qui arrive ; un message qui contient un mot de la liste attend ici. Pour que rien ne paraisse sans être lu, cocher la case.</p>
+<div class="list"><h2>en attente de relecture</h2><div id="gb-wait"></div></div>
+<div class="list"><h2>publiés</h2><div id="gb-pub"></div></div>
+<p class="msg" id="gb-ban" style="margin-top:6vh"></p>
 </section>
 </main>
 <script>
@@ -372,7 +391,41 @@ for(var k in sBtns) (function(mode){
   };
 })(k);
 
-function boot(){ load(); loadProfile(); loadImports(); syncState(); }
+/* ---- livre d'or : relire, publier, supprimer, bloquer -------------------- */
+function gbStamp(t){ var d = new Date(t * 1000); return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
+function gbRender(v){
+  if(!v || !v._ok) return;
+  var wait = v.entries.filter(function(e){ return e.status !== 'published'; }), pub = v.entries.filter(function(e){ return e.status === 'published'; });
+  $('gb-cnt').textContent = wait.length ? ' (' + wait.length + ')' : '';
+  $('gb-review').checked = v.review;
+  function row(e){
+    var d = document.createElement('div'); d.className = 'g';
+    d.innerHTML = '<div class="row"><span class="d">' + esc(gbStamp(e.t)) + '</span><span>' + esc(e.name) + '</span><span class="act">'
+      + (e.status !== 'published' ? '<button class="ok">publier</button>' : '') + '<button class="rm">supprimer</button>'
+      + (e.banned ? '' : '<button class="bn" title="supprimer, et ignorer ses prochains messages">bloquer</button>') + '</span></div>'
+      + '<p class="x">' + esc(e.text) + '</p>' + (e.reason ? '<p class="why">' + esc(e.reason) + '</p>' : '');
+    var ok = d.querySelector('.ok'), bn = d.querySelector('.bn');
+    if(ok) ok.onclick = async function(){ gbRender(await api('/api/guestbook/' + e.id, 'PUT', {})); };
+    d.querySelector('.rm').onclick = async function(){ if(!confirm('supprimer ce mot ?')) return; gbRender(await api('/api/guestbook/' + e.id, 'DELETE')); };
+    if(bn) bn.onclick = async function(){
+      if(!confirm('Supprimer ce mot et bloquer la personne qui l\'a écrit ? Ses messages en attente partent avec, et les prochains seront ignorés sans qu\'elle le sache.')) return;
+      gbRender(await api('/api/guestbook/' + e.id + '?ban=1', 'DELETE'));
+    };
+    return d;
+  }
+  [['gb-wait', wait, 'rien en attente'], ['gb-pub', pub, 'personne n\'a encore signé']].forEach(function(x){
+    var box = $(x[0]); box.innerHTML = '';
+    if(!x[1].length) box.innerHTML = '<div class="p"><span class="d"></span>' + x[2] + '</div>';
+    x[1].forEach(function(e){ box.appendChild(row(e)); });
+  });
+  $('gb-ban').innerHTML = v.banned ? esc(v.banned + (v.banned > 1 ? ' personnes bloquées' : ' personne bloquée')) + ' · <button id="gb-unban" style="color:#8c8c8c">tout débloquer</button>' : '';
+  var ub = $('gb-unban'); if(ub) ub.onclick = async function(){ if(confirm('débloquer tout le monde ?')) gbRender(await api('/api/guestbook', 'PUT', { unban: true })); };
+}
+async function loadGb(){ gbRender(await api('/api/guestbook/all')); }
+$('gb-review').onchange = async function(){ gbRender(await api('/api/guestbook', 'PUT', { review: this.checked })); };
+document.querySelector('nav.tabs button[data-pane="gb"]').addEventListener('click', function(){ if(token) loadGb(); });
+
+function boot(){ load(); loadProfile(); loadImports(); syncState(); loadGb(); }
 $('out').onclick = async function(e){
   e.preventDefault(); await api('/api/logout', 'POST');
   token = null; try { localStorage.removeItem('ali-admin'); } catch(e){}

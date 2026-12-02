@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="fr" class="no-js" data-build="20261202123104">
+<html lang="fr" class="no-js" data-build="20261202124145">
 <head>
 <meta charset="utf-8">
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ali</title>
-<meta name="description" content="ali. journal de films et de livres, musique, photos, liens.">
-<link rel="icon" href="favicon.ico?v=20261202123104" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="media/icon/32.png?v=20261202123104">
-<link rel="icon" type="image/png" sizes="192x192" href="media/icon/192.png?v=20261202123104">
-<link rel="apple-touch-icon" href="media/icon/apple-touch-icon.png?v=20261202123104">
+<meta name="description" content="ali. journal de films et de livres, photos, musique, liens.">
+<link rel="icon" href="favicon.ico?v=20261202124145" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="media/icon/32.png?v=20261202124145">
+<link rel="icon" type="image/png" sizes="192x192" href="media/icon/192.png?v=20261202124145">
+<link rel="apple-touch-icon" href="media/icon/apple-touch-icon.png?v=20261202124145">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ali">
-<meta property="og:description" content="journal de films et de livres, musique, photos, liens.">
+<meta property="og:description" content="journal de films et de livres, photos, musique, liens.">
 <meta property="og:url" content="https://torpille7.github.io/">
 <meta property="og:image" content="https://torpille7.github.io/media/home/3-sibling.jpg">
 <meta property="og:image:width" content="1400">
@@ -202,6 +202,31 @@ body:not([data-sec="journal"]) .feed{display:none}
 .prof .links a{border-bottom:1px solid var(--faint)}
 .prof .links a:hover{border-color:var(--ink)}
 
+/* livre d'or : sous le profil ; on signe, la liste des mots en dessous */
+.gb{clear:both;margin-top:11vh;max-width:30em}
+.no-js .gb{display:none}
+.gb-h{display:block;margin-bottom:20px}
+.gb-c{color:var(--faint)}
+.gb-f input,.gb-f textarea{display:block;width:100%;font:inherit;color:inherit;background:none;border:0;border-radius:0;
+  border-bottom:1px solid var(--faint);padding:5px 0 4px;margin-bottom:12px;outline:0;transition:border-color .4s;
+  -webkit-appearance:none;appearance:none}
+.gb-f input{max-width:16em}
+.gb-f textarea{resize:none;overflow:hidden;line-height:1.5;min-height:2.2em}
+.gb-f input:focus,.gb-f textarea:focus{border-color:var(--ink)}
+.gb-f ::placeholder{color:var(--faint);opacity:1}
+.gb-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.gb-a{display:flex;gap:18px;align-items:baseline;margin-top:4px}
+.gb-a button{border-bottom:1px solid var(--ink);transition:opacity .4s}
+.gb-a button[disabled]{opacity:.35;cursor:default}
+.gb-m{color:var(--grey)}
+.gb-l{list-style:none;margin-top:7vh}
+.gb-e{margin-bottom:3.4vh}
+.gb-e .d{display:block;color:var(--faint);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.gb-e .x{white-space:pre-line;overflow-wrap:anywhere;margin-top:3px;max-width:30em}
+.gb-e.new{animation:sec-in .9s var(--ease) both}
+.gb-0{color:var(--faint);font-style:italic}
+@media (max-width:680px){.gb-f input,.gb-f textarea{font-size:16px}}   /* pas de zoom au toucher sur iPhone */
+
 /* liens & notes */
 .l{margin:0 0 4.5vh var(--gut);max-width:46em}
 .l .t{display:inline}
@@ -318,9 +343,9 @@ footer{margin:0 14px;padding:0 0 12vh var(--gut);color:var(--faint)}
   <div class="grp gl">
     <button class="nm" type="button" data-sec="journal">ali</button>
     <button type="button" data-sec="journal">journal</button>
+    <button type="button" data-sec="medias">médias</button>
     <button type="button" data-sec="musique">musique</button>
     <button type="button" data-sec="liens">liens</button>
-    <button type="button" data-sec="medias">médias</button>
     <button type="button" data-sec="profil">profil</button>
     <span class="cnt"><span id="yr"></span><span class="sep"> · </span><span id="ct"></span></span>
   </div>
@@ -331,7 +356,7 @@ footer{margin:0 14px;padding:0 0 12vh var(--gut);color:var(--faint)}
   <span class="a">journal, films &amp; livres</span>
   <img class="hp " src="media/home/2-leaves.jpg" alt="" decoding="async" data-px="0" style="left:58%;top:22%;width:26%"><img class="hp " src="media/home/3-sibling.jpg" alt="" decoding="async" data-px="0.1" style="left:18%;top:2%;width:36%">
   <span class="b">2021–2026</span>
-  <span class="c2">3883 films, 463 livres, 4 images · relevé le 02.12.26</span>
+  <span class="c2">3883 films, 463 livres · relevé le 02.12.26</span>
 </header>
 
 <section class="sec on" id="journal" data-count="4530 entrées" data-year="2026"
@@ -372,7 +397,7 @@ footer{margin:0 14px;padding:0 0 12vh var(--gut);color:var(--faint)}
 </section>
 
 <section class="sec" id="profil" data-count="" data-year="">
-  <div class="prof"><div class="head"><span class="t">ali</span><span class="m">she / their · paris</span></div><div class="bio"><p>Cinema student w too much time<br>Thx for the website <a href="https://maximeurban.fr" target="_blank" rel="noopener">maxime</a></p></div><div class="links"><a href="https://www.instagram.com/boatwaver" target="_blank" rel="noopener">instagram</a><a href="https://letterboxd.com/pengwings05/" target="_blank" rel="noopener">letterboxd</a><a href="https://www.goodreads.com/oklou" target="_blank" rel="noopener">goodreads</a></div></div>
+  <div class="prof"><div class="head"><span class="t">ali</span><span class="m">she / their · paris</span></div><div class="bio"><p>Cinema student w too much time<br>Thx for the website <a href="https://maximeurban.fr" target="_blank" rel="noopener">maxime</a></p></div><div class="links"><a href="https://www.instagram.com/boatwaver" target="_blank" rel="noopener">instagram</a><a href="https://letterboxd.com/pengwings05/" target="_blank" rel="noopener">letterboxd</a><a href="https://www.goodreads.com/oklou" target="_blank" rel="noopener">goodreads</a></div><div class="gb" data-api="https://play.maximeurban.fr"><span class="gb-h">livre d'or<span class="gb-c"></span></span><form class="gb-f" novalidate><input class="gb-n" name="name" maxlength="40" placeholder="ton nom" autocomplete="nickname" aria-label="ton nom"><textarea class="gb-t" name="text" maxlength="600" rows="1" placeholder="un mot" aria-label="un mot"></textarea><label class="gb-hp" aria-hidden="true">site <input name="site" tabindex="-1" autocomplete="off"></label><div class="gb-a"><button type="submit">signer</button><span class="gb-m" aria-live="polite"></span></div></form><ol class="gb-l"></ol></div></div>
 </section>
 
 
@@ -396,9 +421,14 @@ document.documentElement.classList.remove('no-js');
   var ROOT = document.baseURI, cur = '';
   function secUrl(id){ return new URL(id === 'journal' ? '' : id + '/', ROOT).href; }
   function postUrl(sec, id, n){ return new URL(sec + '/' + id + '/' + (n > 1 ? n + '/' : ''), ROOT).href; }
+  /* une rubrique ouverte, une image ouverte : une page vue pour GoatCounter (la première,
+     au chargement, il la compte tout seul) */
+  function pv(u){
+    try { if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: new URL(u, ROOT).pathname }); } catch(e){}
+  }
   function setUrl(u, push){
     try {
-      if(push){ if(u !== location.href) history.pushState(null, '', u); }
+      if(push){ if(u !== location.href){ history.pushState(null, '', u); pv(u); } }
       else history.replaceState(history.state, '', u);
     } catch(e){}
   }
@@ -423,6 +453,7 @@ document.documentElement.classList.remove('no-js');
     sepFix();
     window.scrollTo(0, 0);
     if(id === 'medias') pack();
+    if(id === 'profil') gbLoad();
     stopPreview(); if(aCur >= 0) aClose();          /* changer de rubrique : on replie, silence */
     lRelease(true);
     if(nav !== 'pop') setUrl(secUrl(id), nav === true);
@@ -806,7 +837,7 @@ document.documentElement.classList.remove('no-js');
     lb.classList.add('on'); lbIm.style.transform = ''; lbIm.style.opacity = '';
     try { lb.focus({ preventScroll: true }); } catch(e){}
     if(pop) lbPushed = true;                   /* l'entrée d'historique existe déjà : refermer = revenir */
-    else { try { history.pushState({ lb: 1 }, '', imgUrl(i)); lbPushed = true; } catch(e){} }
+    else { try { history.pushState({ lb: 1 }, '', imgUrl(i)); lbPushed = true; pv(imgUrl(i)); } catch(e){} }
     lbWire(); lbNear();
   }
   function lbClose(){
@@ -940,6 +971,7 @@ document.documentElement.classList.remove('no-js');
   });
   document.addEventListener('keydown', function(ev){
     if(ev.key.length !== 1 || ev.metaKey || ev.ctrlKey) return;
+    if(ev.target.closest && ev.target.closest('input, textarea, [contenteditable]')) return;
     typed = (typed + ev.key.toLowerCase()).slice(-5);
     if(typed === 'admin') location.href = 'admin/';
   });
@@ -1110,10 +1142,122 @@ document.documentElement.classList.remove('no-js');
     }, function(){ location.href = a.href; });
   });
 
+  /* ---- livre d'or : les mots viennent du serveur, à l'ouverture du profil. Pour signer, le
+     navigateur résout d'abord un petit défi (une demi-seconde de calcul, lancée dès qu'on
+     touche au formulaire) : c'est ce qui arrête les robots, avec un champ piège invisible ---- */
+  var gb = document.querySelector('.gb'), gbDone = false, gbCh = null, gbBusy = false;
+  var GB_API = gb ? gb.dataset.api : '';
+  function gbStamp(t){
+    var d = new Date(t * 1000), z = function(n){ return (n < 10 ? '0' : '') + n; };
+    return z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + z(d.getFullYear() % 100) + ' · ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+  function gbItem(e, fresh){
+    var li = document.createElement('li'), d = document.createElement('span'), n = document.createElement('span'), x = document.createElement('p');
+    li.className = 'gb-e' + (fresh ? ' new' : ''); d.className = 'd'; n.className = 'n'; x.className = 'x';
+    d.textContent = gbStamp(e.t); n.textContent = e.name; x.textContent = e.text;    /* du texte, jamais du HTML */
+    li.appendChild(d); li.appendChild(n); li.appendChild(x);
+    return li;
+  }
+  function gbCount(){
+    var k = gb.querySelectorAll('.gb-e').length;
+    gb.querySelector('.gb-c').textContent = k ? ' · ' + k + ' mot' + (k > 1 ? 's' : '') : '';
+  }
+  function gbLoad(){
+    if(!gb || gbDone) return;
+    gbDone = true;
+    var list = gb.querySelector('.gb-l');
+    fetch(GB_API + '/api/guestbook').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(es){
+      list.innerHTML = '';
+      es.forEach(function(e){ list.appendChild(gbItem(e)); });
+      if(!es.length) list.innerHTML = '<li class="gb-0">personne n\'a encore signé.</li>';
+      gbCount();
+    }).catch(function(){
+      gbDone = false;
+      gb.querySelector('.gb-f').hidden = true;
+      list.innerHTML = '<li class="gb-0">le livre d\'or ne répond pas pour l\'instant.</li>';
+    });
+  }
+  /* le défi : trouver n tel que SHA-256(sel + n) = empreinte ; par paquets, sans figer la page */
+  function gbSolve(c){
+    var enc = new TextEncoder(), want = new Uint8Array(c.challenge.match(/../g).map(function(h){ return parseInt(h, 16); }));
+    var B = 500;
+    function from(s){
+      if(s > c.maxnumber) return Promise.resolve(null);
+      var ps = [];
+      for(var k = s; k < s + B && k <= c.maxnumber; k++) ps.push(crypto.subtle.digest('SHA-256', enc.encode(c.salt + k)));
+      return Promise.all(ps).then(function(hs){
+        for(var i = 0; i < hs.length; i++){
+          var h = new Uint8Array(hs[i]), j = 0;
+          while(j < 32 && h[j] === want[j]) j++;
+          if(j === 32) return s + i;
+        }
+        return from(s + B);
+      });
+    }
+    return from(0);
+  }
+  function gbPrepare(){
+    if(gbCh) return gbCh;
+    if(!(window.crypto && crypto.subtle)) return (gbCh = Promise.reject('sécurité'));
+    gbCh = fetch(GB_API + '/api/guestbook/challenge').then(function(r){ return r.json().then(function(j){ if(!r.ok) throw j.error || 0; return j; }); })
+      .then(function(c){
+        var at = Date.now();
+        return gbSolve(c).then(function(n){
+          if(n === null) throw 0;
+          return { at: at, pow: { challenge: c.challenge, salt: c.salt, signature: c.signature, number: n } };
+        });
+      });
+    gbCh.catch(function(){ gbCh = null; });
+    return gbCh;
+  }
+  if(gb){
+    var gf = gb.querySelector('.gb-f'), gm = gb.querySelector('.gb-m'), gbtn = gf.querySelector('button');
+    var gn = gf.querySelector('.gb-n'), gt = gf.querySelector('.gb-t');
+    try { gn.value = localStorage.getItem('ali-gb-name') || ''; } catch(e){}
+    gf.addEventListener('focusin', function(){ gbPrepare(); });
+    gt.addEventListener('input', function(){ gt.style.height = 'auto'; gt.style.height = gt.scrollHeight + 'px'; });
+    function say(t){ gm.textContent = t; }
+    function send(retry){
+      return gbPrepare().then(function(ch){
+        var wait = Math.max(0, 3500 - (Date.now() - ch.at));           /* le serveur veut quelques secondes depuis le défi */
+        return new Promise(function(ok){ setTimeout(ok, wait); }).then(function(){
+          gbCh = null;                                                   /* un défi ne sert qu'une fois */
+          return fetch(GB_API + '/api/guestbook', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: gn.value, text: gt.value, site: gf.site.value, pow: ch.pow }) });
+        });
+      }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j._s = r.status; return j; }); })
+        .then(function(j){
+          if(j.code === 'pow' && !retry) return send(true);
+          return j;
+        });
+    }
+    gf.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      if(gbBusy) return;
+      if(gn.value.trim().length < 2){ say('ton nom, s\'il te plaît.'); gn.focus(); return; }
+      if((gt.value.match(/[^\s\d!-\/:-@\[-`{-~]/g) || []).length < 3){ say('un mot un peu plus long.'); gt.focus(); return; }
+      gbBusy = true; gbtn.disabled = true; say('…');
+      try { localStorage.setItem('ali-gb-name', gn.value.trim()); } catch(e){}
+      send(false).then(function(j){
+        if(j.status === 'published' && j.entry){
+          var list = gb.querySelector('.gb-l'), z = list.querySelector('.gb-0');
+          if(z) z.remove();
+          list.insertBefore(gbItem(j.entry, true), list.firstChild); gbCount();
+          gt.value = ''; gt.style.height = ''; say('merci, c\'est signé.');
+        } else if(j.status === 'pending'){
+          gt.value = ''; gt.style.height = ''; say('merci ! ton mot paraîtra après relecture.');
+        } else say(j.error || 'ça n\'a pas marché, réessaie.');
+      }, function(e){
+        say(e === 'sécurité' ? 'il faut une connexion sécurisée (https).' : typeof e === 'string' ? e : 'le livre d\'or ne répond pas, réessaie plus tard.');
+      }).then(function(){ gbBusy = false; gbtn.disabled = false; });
+    });
+  }
+
   /* l'adresse dit tout : la page arrive toujours à la racine, l'ancre (posée par la page
      d'adresse) dit quoi ouvrir ; sans ancre, le journal */
   route(location.hash.slice(1), false);
 })();
 </script>
+<script data-goatcounter="https://torpille7.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
