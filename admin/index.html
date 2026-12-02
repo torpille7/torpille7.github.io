@@ -263,20 +263,31 @@ f.addEventListener('submit', async function(ev){
     msg.textContent = 'publié. ♥ des favoris, ou masquer des morceaux, puis « enregistrer ».';
   } else msg.textContent = was ? 'enregistré.' : 'publié.';
 });
+/* l'adresse d'une publication sur le site, celle qu'on partage (voir build.py → write_post_pages) */
+var SECS = { photo: 'medias', lien: 'liens', album: 'musique' };
+function postLink(p){
+  var sec = SECS[p.type], slug = String(p.id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  return sec && slug ? new URL(sec + '/' + slug + '/', new URL(SITE || '/', location.href)).href : '';
+}
 async function load(){
   var ps = await api('/api/posts'); if(!Array.isArray(ps)) ps = [];
   var box = $('posts'); box.innerHTML = '';
   if(!ps.length){ box.innerHTML = '<div class="p"><span class="d"></span>rien encore</div>'; return; }
   ps.forEach(function(p){
-    var d = document.createElement('div'); d.className = 'p';
+    var d = document.createElement('div'), link = postLink(p); d.className = 'p';
     var thumb = (p.images && p.images[0]) ? '<img src="' + API + '/' + esc(p.images[0].file) + '">' : '';
     d.innerHTML = '<span class="d">' + esc(p.date) + '</span><span class="k">' + esc(p.album && p.album.kind === 'song' ? 'morceau' : p.type) + '</span>' + thumb
       + '<span>' + esc(p.title || p.url || (p.text||'').slice(0,60)) + (p.album && p.album.artist ? ' <span class="k" style="width:auto">' + esc(p.album.artist) + '</span>' : '') + '</span>'
       + (p.images && p.images.length > 1 ? '<span class="k">×' + p.images.length + '</span>' : '')
-      + '<span class="act"><button title="modifier">modifier</button><button title="supprimer">×</button></span>';
-    var acts = d.querySelectorAll('.act button');
-    acts[0].onclick = function(){ startEdit(p); };
-    acts[1].onclick = async function(){ if(!confirm('supprimer ?')) return; await api('/api/posts/' + p.id, 'DELETE'); if(editing === p.id) reset(); load(); };
+      + '<span class="act">' + (link ? '<button class="cp" title="copier l\'adresse de la publication">partager</button>' : '')
+      + '<button class="ed" title="modifier">modifier</button><button class="rm" title="supprimer">×</button></span>';
+    d.querySelector('.ed').onclick = function(){ startEdit(p); };
+    d.querySelector('.rm').onclick = async function(){ if(!confirm('supprimer ?')) return; await api('/api/posts/' + p.id, 'DELETE'); if(editing === p.id) reset(); load(); };
+    if(link) d.querySelector('.cp').onclick = function(){
+      var b = this, done = function(){ b.textContent = 'partagé'; setTimeout(function(){ b.textContent = 'partager'; }, 1600); };
+      if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(done, function(){ prompt('adresse', link); });
+      else prompt('adresse', link);
+    };
     box.appendChild(d);
   });
 }
