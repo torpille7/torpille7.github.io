@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="no-js" data-build="20261202124145">
+<html lang="fr" class="no-js" data-build="20261202125737">
 <head>
 <meta charset="utf-8">
 <base href="/">
@@ -7,10 +7,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ali</title>
 <meta name="description" content="ali. journal de films et de livres, photos, musique, liens.">
-<link rel="icon" href="favicon.ico?v=20261202124145" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="media/icon/32.png?v=20261202124145">
-<link rel="icon" type="image/png" sizes="192x192" href="media/icon/192.png?v=20261202124145">
-<link rel="apple-touch-icon" href="media/icon/apple-touch-icon.png?v=20261202124145">
+<link rel="icon" href="favicon.ico?v=20261202125737" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="media/icon/32.png?v=20261202125737">
+<link rel="icon" type="image/png" sizes="192x192" href="media/icon/192.png?v=20261202125737">
+<link rel="apple-touch-icon" href="media/icon/apple-touch-icon.png?v=20261202125737">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ali">
 <meta property="og:description" content="journal de films et de livres, photos, musique, liens.">
@@ -215,6 +215,7 @@ body:not([data-sec="journal"]) .feed{display:none}
 .gb-f input:focus,.gb-f textarea:focus{border-color:var(--ink)}
 .gb-f ::placeholder{color:var(--faint);opacity:1}
 .gb-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.gb-ts{margin:8px 0 14px;min-height:65px}   /* le captcha Cloudflare : 300 × 65 */
 .gb-a{display:flex;gap:18px;align-items:baseline;margin-top:4px}
 .gb-a button{border-bottom:1px solid var(--ink);transition:opacity .4s}
 .gb-a button[disabled]{opacity:.35;cursor:default}
@@ -397,7 +398,7 @@ footer{margin:0 14px;padding:0 0 12vh var(--gut);color:var(--faint)}
 </section>
 
 <section class="sec" id="profil" data-count="" data-year="">
-  <div class="prof"><div class="head"><span class="t">ali</span><span class="m">she / their · paris</span></div><div class="bio"><p>Cinema student w too much time<br>Thx for the website <a href="https://maximeurban.fr" target="_blank" rel="noopener">maxime</a></p></div><div class="links"><a href="https://www.instagram.com/boatwaver" target="_blank" rel="noopener">instagram</a><a href="https://letterboxd.com/pengwings05/" target="_blank" rel="noopener">letterboxd</a><a href="https://www.goodreads.com/oklou" target="_blank" rel="noopener">goodreads</a></div><div class="gb" data-api="https://play.maximeurban.fr"><span class="gb-h">livre d'or<span class="gb-c"></span></span><form class="gb-f" novalidate><input class="gb-n" name="name" maxlength="40" placeholder="ton nom" autocomplete="nickname" aria-label="ton nom"><textarea class="gb-t" name="text" maxlength="600" rows="1" placeholder="un mot" aria-label="un mot"></textarea><label class="gb-hp" aria-hidden="true">site <input name="site" tabindex="-1" autocomplete="off"></label><div class="gb-a"><button type="submit">signer</button><span class="gb-m" aria-live="polite"></span></div></form><ol class="gb-l"></ol></div></div>
+  <div class="prof"><div class="head"><span class="t">ali</span><span class="m">she / their · paris</span></div><div class="bio"><p>Cinema student w too much time<br>Thx for the website <a href="https://maximeurban.fr" target="_blank" rel="noopener">maxime</a></p></div><div class="links"><a href="https://www.instagram.com/boatwaver" target="_blank" rel="noopener">instagram</a><a href="https://letterboxd.com/pengwings05/" target="_blank" rel="noopener">letterboxd</a><a href="https://www.goodreads.com/oklou" target="_blank" rel="noopener">goodreads</a></div><div class="gb" data-api="https://play.maximeurban.fr"><span class="gb-h">livre d'or<span class="gb-c"></span></span><form class="gb-f" novalidate><input class="gb-n" name="name" maxlength="40" placeholder="ton nom" autocomplete="nickname" aria-label="ton nom"><textarea class="gb-t" name="text" maxlength="600" rows="1" placeholder="un mot" aria-label="un mot"></textarea><div class="gb-ts" id="gb-ts" hidden></div><label class="gb-hp" aria-hidden="true">site <input name="site" tabindex="-1" autocomplete="off"></label><div class="gb-a"><button type="submit">signer</button><span class="gb-m" aria-live="polite"></span></div></form><ol class="gb-l"></ol></div></div>
 </section>
 
 
@@ -1166,7 +1167,9 @@ document.documentElement.classList.remove('no-js');
     if(!gb || gbDone) return;
     gbDone = true;
     var list = gb.querySelector('.gb-l');
-    fetch(GB_API + '/api/guestbook').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(es){
+    fetch(GB_API + '/api/guestbook').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      var es = Array.isArray(j) ? j : (j.entries || []);
+      if(j.turnstile) gbTs(j.turnstile);
       list.innerHTML = '';
       es.forEach(function(e){ list.appendChild(gbItem(e)); });
       if(!es.length) list.innerHTML = '<li class="gb-0">personne n\'a encore signé.</li>';
@@ -1176,6 +1179,28 @@ document.documentElement.classList.remove('no-js');
       gb.querySelector('.gb-f').hidden = true;
       list.innerHTML = '<li class="gb-0">le livre d\'or ne répond pas pour l\'instant.</li>';
     });
+  }
+  /* le captcha, Cloudflare Turnstile, si le serveur en a les clés : le plus souvent la case se
+     coche toute seule. Son jeton (5 minutes, une seule fois) part avec le message */
+  var gbTsId = null, gbTsTok = '', gbTsOn = false;
+  function gbTs(key){
+    if(gbTsOn) return;
+    gbTsOn = true;
+    gb.querySelector('.gb-ts').hidden = false;
+    window.gbTsReady = function(){
+      gbTsId = turnstile.render('#gb-ts', { sitekey: key, theme: 'light', language: 'fr', size: 'normal',
+        callback: function(t){ gbTsTok = t; },
+        'expired-callback': function(){ gbTsTok = ''; },
+        'error-callback': function(){ gbTsTok = ''; } });
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gbTsReady';
+    sc.async = true; sc.defer = true;
+    document.head.appendChild(sc);
+  }
+  function gbTsReset(){
+    gbTsTok = '';
+    if(gbTsId !== null) try { turnstile.reset(gbTsId); } catch(e){}
   }
   /* le défi : trouver n tel que SHA-256(sel + n) = empreinte ; par paquets, sans figer la page */
   function gbSolve(c){
@@ -1223,7 +1248,7 @@ document.documentElement.classList.remove('no-js');
         return new Promise(function(ok){ setTimeout(ok, wait); }).then(function(){
           gbCh = null;                                                   /* un défi ne sert qu'une fois */
           return fetch(GB_API + '/api/guestbook', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: gn.value, text: gt.value, site: gf.site.value, pow: ch.pow }) });
+            body: JSON.stringify({ name: gn.value, text: gt.value, site: gf.site.value, pow: ch.pow, turnstile: gbTsTok }) });
         });
       }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j._s = r.status; return j; }); })
         .then(function(j){
@@ -1236,6 +1261,7 @@ document.documentElement.classList.remove('no-js');
       if(gbBusy) return;
       if(gn.value.trim().length < 2){ say('ton nom, s\'il te plaît.'); gn.focus(); return; }
       if((gt.value.match(/[^\s\d!-\/:-@\[-`{-~]/g) || []).length < 3){ say('un mot un peu plus long.'); gt.focus(); return; }
+      if(gbTsOn && !gbTsTok){ say('un instant : la vérification anti-robot, juste au-dessus, n\'est pas finie.'); return; }
       gbBusy = true; gbtn.disabled = true; say('…');
       try { localStorage.setItem('ali-gb-name', gn.value.trim()); } catch(e){}
       send(false).then(function(j){
@@ -1249,7 +1275,7 @@ document.documentElement.classList.remove('no-js');
         } else say(j.error || 'ça n\'a pas marché, réessaie.');
       }, function(e){
         say(e === 'sécurité' ? 'il faut une connexion sécurisée (https).' : typeof e === 'string' ? e : 'le livre d\'or ne répond pas, réessaie plus tard.');
-      }).then(function(){ gbBusy = false; gbtn.disabled = false; });
+      }).then(function(){ gbBusy = false; gbtn.disabled = false; gbTsReset(); });   /* un jeton ne sert qu'une fois */
     });
   }
 

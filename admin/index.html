@@ -20,7 +20,7 @@ nav.tabs button{color:#8c8c8c}nav.tabs button[aria-current=true]{color:#000}
 .types input:checked+span{color:#000}
 label.f{display:block;margin-bottom:18px}
 label.f span{display:block;color:#8c8c8c;margin-bottom:3px}
-input[type=text],input[type=url],input[type=date],textarea{width:100%;font:inherit;border:0;
+input[type=text],input[type=url],input[type=date],input[type=password],textarea{width:100%;font:inherit;border:0;
   border-bottom:1px solid #c4c4c4;padding:4px 0;background:none;outline:0;border-radius:0}
 input:focus,textarea:focus{border-color:#000}
 textarea{min-height:70px;resize:vertical}
@@ -159,6 +159,12 @@ pre.log{font:inherit;color:#8c8c8c;white-space:pre-wrap;margin-top:6px}
 <div class="list"><h2>en attente de relecture</h2><div id="gb-wait"></div></div>
 <div class="list"><h2>publiés</h2><div id="gb-pub"></div></div>
 <p class="msg" id="gb-ban" style="margin-top:6vh"></p>
+<div class="list"><h2>captcha : cloudflare turnstile</h2>
+  <p class="msg" id="ts-state" style="margin-bottom:18px"></p>
+  <label class="f"><span>clé du site</span><input type="text" id="ts-site" spellcheck="false" autocomplete="off" placeholder="0x4AAAA…"></label>
+  <label class="f"><span>clé secrète</span><input type="password" id="ts-secret" autocomplete="off" placeholder="0x4AAAA…"></label>
+  <p class="row"><button class="go" id="ts-save">enregistrer</button><button id="ts-rm" class="hide" style="color:#8c8c8c">retirer le captcha</button><span class="msg" id="ts-msg"></span></p>
+</div>
 </section>
 </main>
 <script>
@@ -419,8 +425,28 @@ function gbRender(v){
     x[1].forEach(function(e){ box.appendChild(row(e)); });
   });
   $('gb-ban').innerHTML = v.banned ? esc(v.banned + (v.banned > 1 ? ' personnes bloquées' : ' personne bloquée')) + ' · <button id="gb-unban" style="color:#8c8c8c">tout débloquer</button>' : '';
+  tsRender(v.turnstile);
   var ub = $('gb-unban'); if(ub) ub.onclick = async function(){ if(confirm('débloquer tout le monde ?')) gbRender(await api('/api/guestbook', 'PUT', { unban: true })); };
 }
+function tsRender(ts){
+  ts = ts || {};
+  $('ts-state').textContent = ts.on
+    ? 'actif : avant de signer, les visiteurs passent la vérification de Cloudflare (le plus souvent une case qui se coche toute seule).'
+    : 'inactif. Sur dash.cloudflare.com → Turnstile → « Add widget » : nom au choix, domaines torpille7.github.io et play.maximeurban.fr, mode « Managed ». Puis coller ici les deux clés.';
+  if(ts.on && !$('ts-site').value) $('ts-site').value = ts.sitekey || '';
+  $('ts-secret').placeholder = ts.on ? 'enregistrée : laisser vide pour la garder' : '0x4AAAA…';
+  $('ts-rm').classList.toggle('hide', !ts.on);
+}
+async function tsSend(body){
+  $('ts-msg').textContent = '…';
+  var j = await api('/api/guestbook', 'PUT', { turnstile: body });
+  if(!j._ok){ $('ts-msg').textContent = j.error || 'erreur'; return; }
+  $('ts-secret').value = ''; if(body.remove) $('ts-site').value = '';
+  $('ts-msg').textContent = body.remove ? 'retiré.' : 'enregistré : le captcha est en place.';
+  gbRender(j);
+}
+$('ts-save').onclick = function(){ tsSend({ sitekey: $('ts-site').value, secret: $('ts-secret').value }); };
+$('ts-rm').onclick = function(){ if(confirm('retirer le captcha ?')) tsSend({ remove: true }); };
 async function loadGb(){ gbRender(await api('/api/guestbook/all')); }
 $('gb-review').onchange = async function(){ gbRender(await api('/api/guestbook', 'PUT', { review: this.checked })); };
 document.querySelector('nav.tabs button[data-pane="gb"]').addEventListener('click', function(){ if(token) loadGb(); });
